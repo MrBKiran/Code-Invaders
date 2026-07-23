@@ -1,0 +1,33 @@
+---
+references:
+  - "File: /app.js"
+generationTime: 2026-06-11T17:56:32.752Z
+---
+flowchart TD
+    Start["Script load / init"] --> CreateGrid["For i = 0 to width*width-1: create and append grid square"]
+    CreateGrid --> QuerySquares["Query all '.grid div' into squares array"]
+    QuerySquares --> InitAliens["Initialize alienInvaders positions"]
+    InitAliens --> DrawFn[["draw() function: loop alienInvaders, add 'invader' class when not removed"]]
+    DrawFn --> DrawCall["Call draw()"]
+    DrawCall --> PlaceShooter["Add 'shooter' class at currentShooterIndex"]
+    PlaceShooter --> EventListener["Add keydown listener -> moveShooter(e)"]
+    EventListener --> MoveShooterFn[["moveShooter(e) function"]]
+    MoveShooterFn --> RemoveShooterClass["Remove 'shooter' class from current position"]
+    RemoveShooterClass --> DecisionKey{"e.key == ArrowLeft or ArrowRight?"}
+    DecisionKey -->|ArrowLeft| LeftCond{"currentShooterIndex % width != 0"}
+    DecisionKey -->|ArrowRight| RightCond{"currentShooterIndex % width < width-1"}
+    DecisionKey -->|other| AddShooterClass["Re-add shooter class without moving"]
+    LeftCond -->|true| UpdateLeft["currentShooterIndex -= 1"]
+    LeftCond -->|false| KeepPosL["No move"]
+    RightCond -->|true| UpdateRight["currentShooterIndex += 1"]
+    RightCond -->|false| KeepPosR["No move"]
+    UpdateLeft --> AddShooterClass
+    UpdateRight --> AddShooterClass
+    KeepPosL --> AddShooterClass
+    KeepPosR --> AddShooterClass
+    AddShooterClass["Add 'shooter' class to current position"] --> End["Wait for next key event"]
+    Start -.-> MoveInvadersFn[["moveInvaders() function defined"]]
+    MoveInvadersFn --> EdgeCheck["Compute leftEdge / rightEdge"]
+    EdgeCheck --> RemoveFn[["remove() function: remove 'invaders' class from all alien positions"]]
+    RemoveFn --> AdvanceAliens["For each alienInvaders position: increment by 1"]
+    AdvanceAliens --> EndInvaders["Aliens moved right"]
